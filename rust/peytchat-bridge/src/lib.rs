@@ -17,7 +17,10 @@ extern "C" {
     fn dc_jsonrpc_unref(jsonrpc_instance: *mut RpcInstanceTag);
     fn dc_jsonrpc_request(jsonrpc_instance: *mut RpcInstanceTag, request: *const c_char);
     fn dc_jsonrpc_next_response(jsonrpc_instance: *mut RpcInstanceTag) -> *mut c_char;
-    fn dc_jsonrpc_blocking_call(jsonrpc_instance: *mut RpcInstanceTag, input: *const c_char) -> *mut c_char;
+    fn dc_jsonrpc_blocking_call(
+        jsonrpc_instance: *mut RpcInstanceTag,
+        input: *const c_char,
+    ) -> *mut c_char;
     fn dc_str_unref(s: *mut c_char);
 }
 
@@ -59,10 +62,7 @@ fn char_ptr_to_string(ptr: *mut c_char) -> String {
 /// across `dc_jsonrpc_blocking_call` would deadlock: `get_next_event_batch`
 /// blocks until an event arrives, stalling every concurrent RPC call.
 fn rpc_pointers() -> Option<(*const AccountsTag, *mut RpcInstanceTag)> {
-    RPC.lock()
-        .ok()?
-        .as_ref()
-        .map(|h| (h.accounts, h.jsonrpc))
+    RPC.lock().ok()?.as_ref().map(|h| (h.accounts, h.jsonrpc))
 }
 
 /// Initialize the deltachat accounts manager and JSON-RPC session.
@@ -181,8 +181,7 @@ pub extern "system" fn Java_cn_yzjtiantian_android_core_PeytBridge_nativeBuildEn
     let type_str = get(&mut env, &type_);
     let payload_str = get(&mut env, &payload);
     let payload_value = serde_json::from_str(&payload_str).unwrap_or(serde_json::Value::Null);
-    let out = peyt_envelope::build_envelope(&type_str, payload_value)
-        .unwrap_or_default();
+    let out = peyt_envelope::build_envelope(&type_str, payload_value).unwrap_or_default();
     env.new_string(&out)
         .ok()
         .map(|s| s.into_raw())
@@ -248,10 +247,15 @@ where
     Some(f(manager))
 }
 
-fn json_result<T: serde::Serialize>(result: std::result::Result<T, peytchat_plugins::PluginError>) -> String {
+fn json_result<T: serde::Serialize>(
+    result: std::result::Result<T, peytchat_plugins::PluginError>,
+) -> String {
     match result {
         Ok(value) => serde_json::to_string(&value).unwrap_or_else(|_| "[]".into()),
-        Err(e) => format!("{{\"error\":{}}}", serde_json::to_string(&e.to_string()).unwrap_or_default()),
+        Err(e) => format!(
+            "{{\"error\":{}}}",
+            serde_json::to_string(&e.to_string()).unwrap_or_default()
+        ),
     }
 }
 
@@ -260,9 +264,16 @@ pub extern "system" fn Java_cn_yzjtiantian_android_core_PeytBridge_nativePlugins
     env: JNIEnv,
     _class: JClass,
 ) -> jstring {
-    let result = with_plugins(|p| p.fetch_registry()).unwrap_or_else(|| Err(peytchat_plugins::PluginError::Plugin("plugin manager not initialized".into())));
+    let result = with_plugins(|p| p.fetch_registry()).unwrap_or_else(|| {
+        Err(peytchat_plugins::PluginError::Plugin(
+            "plugin manager not initialized".into(),
+        ))
+    });
     let out = json_result(result);
-    env.new_string(&out).ok().map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
+    env.new_string(&out)
+        .ok()
+        .map(|s| s.into_raw())
+        .unwrap_or(std::ptr::null_mut())
 }
 
 #[no_mangle]
@@ -276,10 +287,16 @@ pub extern "system" fn Java_cn_yzjtiantian_android_core_PeytBridge_nativePlugins
         .ok()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let result = with_plugins(|p| p.install_plugin(&name_str))
-        .unwrap_or_else(|| Err(peytchat_plugins::PluginError::Plugin("plugin manager not initialized".into())));
+    let result = with_plugins(|p| p.install_plugin(&name_str)).unwrap_or_else(|| {
+        Err(peytchat_plugins::PluginError::Plugin(
+            "plugin manager not initialized".into(),
+        ))
+    });
     let out = json_result(result);
-    env.new_string(&out).ok().map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
+    env.new_string(&out)
+        .ok()
+        .map(|s| s.into_raw())
+        .unwrap_or(std::ptr::null_mut())
 }
 
 #[no_mangle]
@@ -293,10 +310,16 @@ pub extern "system" fn Java_cn_yzjtiantian_android_core_PeytBridge_nativePlugins
         .ok()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let result = with_plugins(|p| p.install_plugin_from_zip(&data_str))
-        .unwrap_or_else(|| Err(peytchat_plugins::PluginError::Plugin("plugin manager not initialized".into())));
+    let result = with_plugins(|p| p.install_plugin_from_zip(&data_str)).unwrap_or_else(|| {
+        Err(peytchat_plugins::PluginError::Plugin(
+            "plugin manager not initialized".into(),
+        ))
+    });
     let out = json_result(result);
-    env.new_string(&out).ok().map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
+    env.new_string(&out)
+        .ok()
+        .map(|s| s.into_raw())
+        .unwrap_or(std::ptr::null_mut())
 }
 
 #[no_mangle]
@@ -310,10 +333,16 @@ pub extern "system" fn Java_cn_yzjtiantian_android_core_PeytBridge_nativePlugins
         .ok()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let result = with_plugins(|p| p.uninstall_plugin(&name_str))
-        .unwrap_or_else(|| Err(peytchat_plugins::PluginError::Plugin("plugin manager not initialized".into())));
+    let result = with_plugins(|p| p.uninstall_plugin(&name_str)).unwrap_or_else(|| {
+        Err(peytchat_plugins::PluginError::Plugin(
+            "plugin manager not initialized".into(),
+        ))
+    });
     let out = json_result(result.map(|_| true));
-    env.new_string(&out).ok().map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
+    env.new_string(&out)
+        .ok()
+        .map(|s| s.into_raw())
+        .unwrap_or(std::ptr::null_mut())
 }
 
 #[no_mangle]
@@ -321,10 +350,16 @@ pub extern "system" fn Java_cn_yzjtiantian_android_core_PeytBridge_nativePlugins
     env: JNIEnv,
     _class: JClass,
 ) -> jstring {
-    let result = with_plugins(|p| p.list_plugins())
-        .unwrap_or_else(|| Err(peytchat_plugins::PluginError::Plugin("plugin manager not initialized".into())));
+    let result = with_plugins(|p| p.list_plugins()).unwrap_or_else(|| {
+        Err(peytchat_plugins::PluginError::Plugin(
+            "plugin manager not initialized".into(),
+        ))
+    });
     let out = json_result(result);
-    env.new_string(&out).ok().map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
+    env.new_string(&out)
+        .ok()
+        .map(|s| s.into_raw())
+        .unwrap_or(std::ptr::null_mut())
 }
 
 #[no_mangle]
@@ -339,10 +374,16 @@ pub extern "system" fn Java_cn_yzjtiantian_android_core_PeytBridge_nativePlugins
         .ok()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let result = with_plugins(|p| p.toggle_plugin(&name_str, enabled == 1))
-        .unwrap_or_else(|| Err(peytchat_plugins::PluginError::Plugin("plugin manager not initialized".into())));
+    let result = with_plugins(|p| p.toggle_plugin(&name_str, enabled == 1)).unwrap_or_else(|| {
+        Err(peytchat_plugins::PluginError::Plugin(
+            "plugin manager not initialized".into(),
+        ))
+    });
     let out = json_result(result.map(|_| true));
-    env.new_string(&out).ok().map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
+    env.new_string(&out)
+        .ok()
+        .map(|s| s.into_raw())
+        .unwrap_or(std::ptr::null_mut())
 }
 
 #[no_mangle]
@@ -356,8 +397,11 @@ pub extern "system" fn Java_cn_yzjtiantian_android_core_PeytBridge_nativePlugins
         .ok()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let result = with_plugins(|p| p.get_plugin_js(&name_str))
-        .unwrap_or_else(|| Err(peytchat_plugins::PluginError::Plugin("plugin manager not initialized".into())));
+    let result = with_plugins(|p| p.get_plugin_js(&name_str)).unwrap_or_else(|| {
+        Err(peytchat_plugins::PluginError::Plugin(
+            "plugin manager not initialized".into(),
+        ))
+    });
     match result {
         Ok(js) => env
             .new_string(&js)
@@ -365,8 +409,14 @@ pub extern "system" fn Java_cn_yzjtiantian_android_core_PeytBridge_nativePlugins
             .map(|s| s.into_raw())
             .unwrap_or(std::ptr::null_mut()),
         Err(e) => {
-            let out = format!("{{\"error\":{}}}", serde_json::to_string(&e.to_string()).unwrap_or_default());
-            env.new_string(&out).ok().map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
+            let out = format!(
+                "{{\"error\":{}}}",
+                serde_json::to_string(&e.to_string()).unwrap_or_default()
+            );
+            env.new_string(&out)
+                .ok()
+                .map(|s| s.into_raw())
+                .unwrap_or(std::ptr::null_mut())
         }
     }
 }

@@ -40,7 +40,9 @@ fn is_safe_rel_path(rel: &str) -> bool {
         && !rel.starts_with('/')
         && !rel.contains(':')
         && !rel.contains('\\')
-        && rel.split('/').all(|seg| !seg.is_empty() && seg != "." && seg != "..")
+        && rel
+            .split('/')
+            .all(|seg| !seg.is_empty() && seg != "." && seg != "..")
 }
 
 /// A plugin entry from the GitHub registry.
@@ -53,7 +55,7 @@ pub struct RegistryPlugin {
     pub author: String,
     #[serde(rename = "type")]
     pub plugin_type: String, // "theme" | "chatbot" | "llm" | "general"
-    pub entry: String,       // e.g. "plugin.js"
+    pub entry: String, // e.g. "plugin.js"
 }
 
 /// Top-level registry JSON fetched from the unified GitHub repo.
@@ -130,7 +132,10 @@ impl PluginManager {
             .map_err(|e| PluginError::Json(format!("解析插件 {name} 清单失败: {e}")))?;
 
         if !is_safe_rel_path(&plugin.entry) {
-            return Err(PluginError::Plugin(format!("非法入口路径: {}", plugin.entry)));
+            return Err(PluginError::Plugin(format!(
+                "非法入口路径: {}",
+                plugin.entry
+            )));
         }
 
         let dir = self.base_dir.join(name);
@@ -147,7 +152,8 @@ impl PluginManager {
             .map_err(|e| PluginError::Json(format!("序列化清单失败: {e}")))?;
         fs::write(dir.join("plugin.json"), manifest_json)
             .map_err(|e| PluginError::Io(e.to_string()))?;
-        fs::write(dir.join(&plugin.entry), &js_bytes).map_err(|e| PluginError::Io(e.to_string()))?;
+        fs::write(dir.join(&plugin.entry), &js_bytes)
+            .map_err(|e| PluginError::Io(e.to_string()))?;
 
         // Default: enabled
         fs::write(dir.join("enabled"), b"1").map_err(|e| PluginError::Io(e.to_string()))?;
@@ -198,8 +204,8 @@ impl PluginManager {
                 break;
             }
         }
-        let manifest_str = manifest_content
-            .ok_or_else(|| PluginError::Plugin("ZIP 中缺少 plugin.json".into()))?;
+        let manifest_str =
+            manifest_content.ok_or_else(|| PluginError::Plugin("ZIP 中缺少 plugin.json".into()))?;
         let plugin: RegistryPlugin = serde_json::from_str(&manifest_str)
             .map_err(|e| PluginError::Json(format!("解析 plugin.json 失败: {e}")))?;
 
@@ -300,8 +306,8 @@ impl PluginManager {
         if !manifest_path.exists() {
             return Err(PluginError::Plugin(format!("插件 {name} 未安装")));
         }
-        let content = fs::read_to_string(&manifest_path)
-            .map_err(|e| PluginError::Io(e.to_string()))?;
+        let content =
+            fs::read_to_string(&manifest_path).map_err(|e| PluginError::Io(e.to_string()))?;
         let manifest: RegistryPlugin = serde_json::from_str(&content)
             .map_err(|e| PluginError::Json(format!("解析 {name} 清单失败: {e}")))?;
         fs::read_to_string(dir.join(&manifest.entry)).map_err(|e| PluginError::Io(e.to_string()))
