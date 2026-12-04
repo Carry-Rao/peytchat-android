@@ -39,7 +39,6 @@ class EventBridge(
 
     private val listeners = CopyOnWriteArrayList<DcEventListener>()
 
-    // ✅ 热更新管理器
     private val hotUpdateManager by lazy {
         context?.let { HotUpdateManager(it) }
     }
@@ -53,10 +52,9 @@ class EventBridge(
         if (running.getAndSet(true)) return
         thread = Thread(::loop, "peyt-event-bridge").also { it.isDaemon = true }.also { it.start() }
 
-        // ✅ 启动时检查待加载的补丁
         hotUpdateManager?.loadPendingPatches()
 
-        // ✅ 大版本更新后首次启动：消费 apk_just_updated 标志，自动静默跑一次补丁检查。
+        // 大版本更新后首次启动：消费 apk_just_updated 标志，自动静默跑一次补丁检查。
         // 新 APK 可能改了基座类，旧补丁不一定兼容；装完新 APK 后按新清单拉补丁更安全。
         context?.let { ctx ->
             val prefs = ctx.getSharedPreferences(HotUpdateManager.PREF_NAME, Context.MODE_PRIVATE)
@@ -104,7 +102,7 @@ class EventBridge(
                 val dcEvent = DcEvent(kind = kind, contextId = contextId, payload = event)
                 android.util.Log.d("PEYT", "[event] ctx=$contextId kind=$kind payload=${event}")
 
-                // ✅ 处理热更新事件（必须兜底：异常逃逸会杀死事件线程，导致整个事件循环停摆）
+                // 必须兜底：异常逃逸会杀死事件线程，导致整个事件循环停摆
                 try {
                     handleHotUpdateEvent(dcEvent)
                 } catch (e: Exception) {
@@ -122,7 +120,6 @@ class EventBridge(
         }
     }
 
-    // ✅ 处理热更新相关事件
     private fun handleHotUpdateEvent(event: DcEvent) {
         when (event.kind) {
             "UpdateAvailable" -> {

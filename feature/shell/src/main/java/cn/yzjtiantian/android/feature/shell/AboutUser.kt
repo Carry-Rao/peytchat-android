@@ -107,7 +107,6 @@ fun ScrollContent(
     accountId: Long? = null,
     onLoggedOut: () -> Unit,
 ) {
-    // 获取当前账户信息
     val account = remember(accountId) {
         if (accountId != null) {
             accountManager.getAccountInfo(accountId)
@@ -178,7 +177,6 @@ private fun UserAvatarSection(account: Account) {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth()
     ) {
-        // 头像
         Box(
             modifier = Modifier
                 .size(100.dp)

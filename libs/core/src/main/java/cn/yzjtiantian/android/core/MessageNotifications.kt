@@ -70,7 +70,6 @@ object MessageNotifications {
         }
     }
 
-    // ===== 诊断 =====
 
     /** Android 13+ 通知运行时权限是否已授予（低版本恒为 true）。 */
     fun areNotificationsPermissionGranted(context: Context): Boolean {

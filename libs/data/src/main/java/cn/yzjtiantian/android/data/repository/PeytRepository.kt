@@ -60,7 +60,6 @@ class PeytRepository(
 
     private fun now(): Long = System.currentTimeMillis() / 1000
 
-    // ── low-level core RPC helpers ──────────────────────────────────────────
 
     private fun createGroupChat(name: String): Long {
         val result = rpc.callRaw(
@@ -354,7 +353,6 @@ class PeytRepository(
         return result.toLong()
     }
 
-    // ── workspace ───────────────────────────────────────────────────────────
 
     suspend fun listWorkspaces(): List<WorkspaceDto> =
         db.workspaceDao().listWorkspaces().map { it.toDto() }
@@ -399,7 +397,6 @@ class PeytRepository(
         db.workspaceDao().delete(id)
     }
 
-    // ── channel ────────────────────────────────────────────────────────────
 
     suspend fun listChannels(workspaceId: Long): List<ChannelDto> =
         db.channelDao().listChannels(workspaceId).map {
@@ -454,7 +451,6 @@ class PeytRepository(
         }
     }
 
-    // ── roles & pins ───────────────────────────────────────────────────────
 
     suspend fun listRoles(workspaceId: Long): List<RoleDto> =
         db.roleDao().listRoles(workspaceId).map { it.toDto() }
@@ -500,7 +496,6 @@ class PeytRepository(
         return pinned
     }
 
-    // ── cards ──────────────────────────────────────────────────────────────
 
     suspend fun createCard(
         workspaceId: Long,
@@ -710,7 +705,6 @@ class PeytRepository(
         return db.cardDao().getById(cardId)!!.toDto()
     }
 
-    // ── contacts & direct chats ────────────────────────────────────────────
 
     /** Known contacts (excluding self), mirroring desktop `get_contacts`. */
     suspend fun listContacts(): List<ContactDto> {
@@ -886,7 +880,6 @@ class PeytRepository(
     private fun isEmail(s: String): Boolean =
         "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$".toRegex().matches(s.trim())
 
-    // ── PEYT Studio ────────────────────────────────────────────────────────
 
     suspend fun ensurePeytStudio(): PeytStudioDto {
         val existing = db.workspaceDao().listWorkspaces().firstOrNull { it.name == PEYT_STUDIO_NAME }
@@ -955,7 +948,6 @@ class PeytRepository(
             ?: throw RpcException("no workspace")
     }
 
-    // ── inbox + activity ───────────────────────────────────────────────────
 
     suspend fun listInboxEvents(limit: Long = 100): List<InboxEventDto> {
         val wsId = currentWorkspaceId()
@@ -1040,7 +1032,6 @@ class PeytRepository(
         return text.take(max) + "..."
     }
 
-    // ── entity → dto ───────────────────────────────────────────────────────
 
     private fun WorkspaceEntity.toDto() = WorkspaceDto(id, name, masterChatId, icon, createdAt)
 

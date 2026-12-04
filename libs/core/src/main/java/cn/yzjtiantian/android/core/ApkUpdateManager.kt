@@ -98,7 +98,6 @@ class ApkUpdateManager(private val context: Context) {
         File(context.filesDir, APK_DIR).apply { mkdirs() }
     }
 
-    // ===== 版本比较 =====
 
     /** 当前安装包的 versionCode（从 PackageManager 读取，library 模块拿不到 app 的 BuildConfig）。 */
     fun getCurrentVersionCode(): Int {
@@ -116,7 +115,6 @@ class ApkUpdateManager(private val context: Context) {
         }
     }
 
-    // ===== 检查更新 =====
 
     /** 使用当前保存的清单地址检查 APK 更新。 */
     fun checkForApkUpdate(callback: CheckCallback) {
@@ -182,7 +180,6 @@ class ApkUpdateManager(private val context: Context) {
         )
     }
 
-    // ===== 下载 =====
 
     /** 取消正在进行的下载（下次下载前自动复位）。 */
     fun cancelDownload() {
@@ -279,7 +276,6 @@ class ApkUpdateManager(private val context: Context) {
         }
     }
 
-    // ===== 安装 =====
 
     /** 当前应用是否已被用户允许安装未知来源应用（Android 8.0+）。 */
     fun canRequestInstall(): Boolean {

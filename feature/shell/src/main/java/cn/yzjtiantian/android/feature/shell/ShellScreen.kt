@@ -309,7 +309,6 @@ fun ShellScreen(
 
     Scaffold(
         topBar = {
-            // 如果是账号页面，显示不同的 TopBar
             if (showAccountPage) {
                 Surface(
                     tonalElevation = 3.dp,
@@ -407,19 +406,11 @@ fun ShellScreen(
                                 )
                             }
                         }
-                        //IconButton(onClick = { onLoggedOut() }) {
-                        //    Icon(
-                        //        TdesignIcons.LogOut,
-                        //        contentDescription = "退出登录",
-                        //        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        //    )
-                        //}
                     }
                 }
             }
         },
         bottomBar = {
-            // 账号页面隐藏底部导航栏
             if (!showAccountPage) {
                 BottomNavBar(
                     current = currentTab,
@@ -435,7 +426,6 @@ fun ShellScreen(
             ) {
                 when {
                     showAccountPage -> {
-                        // 显示账号页面
                         AccountPage(
                             onBack = { showAccountPage = false },
                             accountManager = accountManager,
@@ -816,7 +806,6 @@ private fun SettingsPage(
                 .padding(16.dp)
         ) {
             Column {
-                // 账号行 - 点击跳转到账号页面
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -843,7 +832,6 @@ private fun SettingsPage(
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
 
-                // 主题切换行
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -863,7 +851,6 @@ private fun SettingsPage(
                         modifier = Modifier.padding(start = 12.dp)
                     )
                     Spacer(modifier = Modifier.weight(1f))
-                    // 显示当前主题
                     Text(
                         text = when (currentTheme) {
                             AppThemeMode.LIGHT -> "浅色"
@@ -885,7 +872,6 @@ private fun SettingsPage(
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
 
-                // 检查更新行
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -917,7 +903,6 @@ private fun SettingsPage(
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
 
-                // 消息通知行（诊断：开关状态 / 测试通知 / 最近日志）
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -949,31 +934,10 @@ private fun SettingsPage(
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
 
-                // 退出登录行
-//                Row(
-//                    modifier = Modifier
-//                        .fillMaxWidth()
-//                        .clickable { onLoggedOut() }
-//                        .padding(16.dp),
-//                    verticalAlignment = Alignment.CenterVertically,
-//                ) {
-//                    Icon(
-//                        TdesignIcons.LogOut,
-//                        contentDescription = null,
-//                        tint = MaterialTheme.colorScheme.error,
-//                    )
-//                    Text(
-//                        text = "退出登录",
-//                        style = MaterialTheme.typography.bodyLarge,
-//                        color = MaterialTheme.colorScheme.error,
-//                        modifier = Modifier.padding(start = 12.dp),
-//                    )
-//                }
             }
         }
     }
 
-    // 主题切换对话框
     if (showThemeDialog) {
         ThemeSelectionDialog(
             onDismiss = { showThemeDialog = false },
@@ -985,14 +949,12 @@ private fun SettingsPage(
         )
     }
 
-    // 检查更新对话框
     if (showUpdateDialog) {
         UpdateDialog(
             onDismiss = { showUpdateDialog = false }
         )
     }
 
-    // 消息通知诊断对话框
     if (showNotificationDialog) {
         NotificationStatusDialog(
             onDismiss = { showNotificationDialog = false }

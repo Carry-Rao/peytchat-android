@@ -135,7 +135,6 @@ class MessageNotificationService : Service() {
         super.onDestroy()
     }
 
-    // ===== 事件 → 通知 =====
 
     private fun handleEvent(event: DcEvent) {
         // 诊断计数：任何事件都记录（心跳/诊断页据此判断事件循环是否在工作）

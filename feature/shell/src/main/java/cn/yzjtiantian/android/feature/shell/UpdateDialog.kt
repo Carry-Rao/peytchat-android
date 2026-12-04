@@ -62,13 +62,11 @@ fun UpdateDialog(onDismiss: () -> Unit) {
     val installed = remember { hotUpdate.getInstalledVersions() }
     // 本进程已加载生效的补丁（启动时由 loadPendingPatches 注册）
     val loadedPatches = remember { ModuleManager.getLoadedPatches() }
-    // 示例：补丁通过 apply() 写入的提示消息（见 patch-sample/ShellPatch.java）
     val patchMessage = remember {
         context.getSharedPreferences("peyt_hot_update", Context.MODE_PRIVATE)
             .getString("patch_message", null)
     }
 
-    // ===== APK 大版本更新状态 =====
     var apkState by remember { mutableStateOf(ApkUpdateState.Idle) }
     var apkInfo by remember { mutableStateOf<ApkUpdateManager.ApkInfo?>(null) }
     var apkFile by remember { mutableStateOf<File?>(null) }
@@ -147,7 +145,6 @@ fun UpdateDialog(onDismiss: () -> Unit) {
         title = { Text("检查更新") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // ===== APK 大版本更新 =====
                 if (apkState == ApkUpdateState.Checking) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -234,7 +231,6 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                     )
                 }
 
-                // ===== 补丁热更新（原有功能，与 APK 更新互不影响） =====
                 OutlinedTextField(
                     value = url,
                     onValueChange = { url = it },
@@ -244,7 +240,6 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                // 已记录版本
                 if (installed.isNotEmpty()) {
                     Text(
                         text = "已安装补丁：" + installed.entries.joinToString("、") { "${it.key} v${it.value}" },
@@ -276,7 +271,6 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                     )
                 }
 
-                // 检查结果
                 result?.let { r ->
                     Text(
                         text = r.message,
@@ -293,7 +287,6 @@ fun UpdateDialog(onDismiss: () -> Unit) {
                     }
                 }
 
-                // 进行中
                 if (checking) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),

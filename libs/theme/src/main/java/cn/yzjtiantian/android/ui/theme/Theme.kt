@@ -1,4 +1,3 @@
-// Theme.kt
 package cn.yzjtiantian.android.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -64,7 +63,6 @@ fun PeytchatTheme(
     )
 }
 
-// 新增：根据主题模式自动选择配色
 @Composable
 fun DynamicPeytchatTheme(
     themeMode: AppThemeMode = AppThemeMode.DARK,

@@ -1,4 +1,3 @@
-// ThemeManager.kt
 package cn.yzjtiantian.android.ui.theme
 
 import androidx.compose.runtime.Composable
@@ -22,7 +21,6 @@ object ThemeManager {
         _themeMode.value = mode
     }
 
-    // 修复：移除错误的 ACCENT_COLOR 引用，使用简单判断
     fun isDarkTheme(mode: AppThemeMode = _themeMode.value): Boolean {
         return when (mode) {
             AppThemeMode.DARK -> true

@@ -216,7 +216,6 @@ fun AppRoot(
                     runCatching {
                         CoreRuntime.startConfiguredAccount()
 
-                        // ✅ 常驻前台服务：App 退后台/被杀进程后仍能收消息弹通知
                         MessageNotificationService.start(context)
 
                         // 收到消息 → 解析 PEYT 信封:card.* 同步本地卡片, project.invite 自动加入频道。

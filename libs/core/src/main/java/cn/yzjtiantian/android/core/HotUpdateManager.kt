@@ -56,7 +56,6 @@ class HotUpdateManager(private val context: Context) {
         /** 默认更新清单地址（线上服务端，设置页里也可修改并持久化）。 */
         const val DEFAULT_MANIFEST_URL = "https://raw.githubusercontent.com/PleaseEnterYourText-Studio/peytchat-android-update/main/update.json"
 
-        // 模块名称常量
         const val MODULE_SHELL = "shell"
         const val MODULE_LOGIN = "login"
         const val MODULE_CHAT = "chat"
@@ -133,7 +132,6 @@ class HotUpdateManager(private val context: Context) {
         File(context.filesDir, PATCH_DIR).apply { mkdirs() }
     }
 
-    // ===== 清单地址与已装版本 =====
 
     /** 当前使用的更新清单地址。 */
     fun getManifestUrl(): String =
@@ -152,7 +150,6 @@ class HotUpdateManager(private val context: Context) {
     fun getInstalledVersions(): Map<String, String> =
         ALL_MODULES.mapNotNull { m -> getInstalledVersion(m)?.let { m to it } }.toMap()
 
-    // ===== 检查更新 =====
 
     /** 使用当前保存的清单地址检查更新。 */
     fun checkForUpdates(callback: UpdateCallback) {
@@ -236,7 +233,6 @@ class HotUpdateManager(private val context: Context) {
         }
     }
 
-    // ===== 下载与校验 =====
 
     /**
      * 下载补丁并校验哈希（sha256/md5）；通过则记录（下次启动由 [loadPendingPatches] 应用）。
@@ -264,7 +260,6 @@ class HotUpdateManager(private val context: Context) {
         }
     }
 
-    // ===== 应用（加载） =====
 
     /**
      * 加载所有已下载待应用的补丁（进程启动时调用）。
@@ -371,7 +366,6 @@ class HotUpdateManager(private val context: Context) {
         }
     }
 
-    // ===== 私有方法 =====
 
     private fun downloadPatch(url: String, module: String, version: String): File? {
         return try {
@@ -416,7 +410,6 @@ class HotUpdateManager(private val context: Context) {
         }
     }
 
-    // ===== 补丁入口类加载 =====
 
     /**
      * 尝试按约定加载补丁入口类，这是补丁**真正生效**的机制。
